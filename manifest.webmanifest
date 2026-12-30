@@ -1,0 +1,31 @@
+{
+  "name": "Wise Choice — Quiz & Personal Exam Mentor",
+  "short_name": "Wise Choice",
+  "description": "Exam-agnostic Quiz cum Test & Personal Exam Mentor PWA with WBCS Prelims, Mains & Interview syllabus analysis, Smart Notes, SWOT, and spaced repetition.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b1220",
+  "theme_color": "#0f766e",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "favicon.png",
+      "sizes": "64x64 128x128",
+      "type": "image/png"
+    },
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180 192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

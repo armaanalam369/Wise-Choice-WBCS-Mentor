@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark" data-pal="navy" data-motion="on">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="description" content="Wise Choice — Exam-agnostic Quiz cum Test & Personal Exam Mentor PWA with WBCS Prelims, Mains & Interview syllabus analysis, Smart Notes, SWOT, and spaced repetition.">
+<title>Wise Choice — Quiz &amp; Personal Exam Mentor</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+</head>
+<body>
+<div class="app-shell" id="shell">
+  <!-- Desktop collapsible sidebar -->
+  <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+    <div class="sb-top">
+      <button class="brand sb-brand" data-act="nav" data-v="home" aria-label="Go to Home">
+        <img class="mk" src="logo.png" alt="Wise Choice logo" width="38" height="38">
+        <span class="sb-label"><b id="brandName">Wise Choice</b><small id="brandSub">Exam Mentor v1.0</small></span>
+      </button>
+      <button class="icon-btn sb-collapse" data-act="togglesb" aria-label="Toggle sidebar" title="Collapse sidebar">☰</button>
+    </div>
+    <nav class="sb-nav" id="sbNav"></nav>
+    <div class="sb-foot">
+      <button class="sb-mini" data-act="cmdopen" title="Command Palette (Ctrl+K)"><span>⌘</span><span class="sb-label">Search / Jump</span></button>
+      <button class="sb-mini" data-act="theme" title="Toggle dark/light mode"><span id="sbThemeIcon">🌙</span><span class="sb-label">Theme</span></button>
+    </div>
+  </aside>
+
+  <!-- Main column -->
+  <div class="main-col">
+    <header class="topbar" id="topbar">
+      <div class="tb-left">
+        <button class="brand" data-act="nav" data-v="home">
+          <img class="mk mobile-only" src="logo.png" alt="Wise Choice logo" width="34" height="34">
+          <span>
+            <b id="tbTitle">Wise Choice</b>
+            <small id="tbBread">Home</small>
+          </span>
+        </button>
+      </div>
+      <div class="tb-right">
+        <button class="icon-btn" data-act="cmdopen" aria-label="Global search" title="Search (Ctrl+K)">🔍</button>
+        <button class="sw" id="tglTheme" data-act="theme" aria-label="Toggle dark or light mode"><i></i></button>
+      </div>
+    </header>
+
+    <main id="app" tabindex="-1"></main>
+  </div>
+</div>
+
+<!-- Exam full-screen distraction-free layout -->
+<div id="examShell" class="exam-shell" hidden aria-label="Active exam screen">
+  <div class="exam-top" id="examTop"></div>
+  <div class="exam-prog"><i id="examProgBar"></i></div>
+  <div class="exam-secs" id="examSecs"></div>
+  <div class="exam-body">
+    <div class="exam-qwrap" id="examQWrap"></div>
+    <aside class="exam-pal-desk" id="examPalDesk" aria-label="Question palette"></aside>
+  </div>
+  <div class="exam-bot" id="examBot"></div>
+</div>
+
+<!-- Mobile bottom navigation (hidden during exam) -->
+<nav class="bnav" id="bnav" aria-label="Mobile navigation"></nav>
+
+<!-- Floating multi-option speed-dial FAB (hidden during exam) -->
+<div class="fab-wrap" id="fabWrap">
+  <div class="fab-menu" id="fabMenu" aria-hidden="true">
+    <button class="fab-item" data-act="quicktest"><span>⚡</span><label>Quick Test</label></button>
+    <button class="fab-item" data-act="nav" data-v="revision"><span>🔁</span><label>Revision</label></button>
+    <button class="fab-item" data-act="nav" data-v="bookmarks"><span>🔖</span><label>Bookmarks</label></button>
+    <button class="fab-item" data-act="cmdopen"><span>🔍</span><label>Search</label></button>
+    <button class="fab-item" data-act="thememodal"><span>🎨</span><label>Theme</label></button>
+    <button class="fab-item" data-act="totop"><span>↑</span><label>Back to Top</label></button>
+  </div>
+  <button class="fab-main" id="fabMain" data-act="fabtoggle" aria-label="Quick actions" aria-expanded="false">+</button>
+</div>
+
+<!-- Slide-up sheets & drawers -->
+<div class="shade" id="shade" data-act="closesheets"></div>
+<div class="sheet" id="palSheet" aria-label="Question palette sheet">
+  <div class="sheet-handle"></div>
+  <div id="palSheetBody"></div>
+</div>
+<div class="sheet" id="moreSheet" aria-label="More navigation">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head"><b>All Sections</b><button class="btn g s" data-act="closesheets">✕ Close</button></div>
+  <div class="more-grid" id="moreGrid"></div>
+</div>
+<div class="sheet" id="iframeSheet" aria-label="Document viewer">
+  <div class="sheet-head">
+    <b id="ifTitle">Viewer</b>
+    <div class="row">
+      <button class="btn g s" data-act="iffull">⛶ Full</button>
+      <a class="btn g s" id="ifNewTab" href="#" target="_blank" rel="noopener">↗ Tab</a>
+      <button class="btn g s" data-act="closesheets">✕</button>
+    </div>
+  </div>
+  <div class="if-body" id="ifBody"></div>
+</div>
+
+<!-- Rough work pad + calculator (during exams) -->
+<div class="sheet" id="toolsSheet" aria-label="Rough pad and calculator">
+  <div class="sheet-head">
+    <div class="row">
+      <button class="chip on" id="tabPad" data-act="ttab" data-v="pad">✏️ Rough Pad</button>
+      <button class="chip" id="tabCalc" data-act="ttab" data-v="calc">🧮 Calculator</button>
+    </div>
+    <button class="btn g s" data-act="closesheets">✕ Close</button>
+  </div>
+  <div id="padWrap">
+    <div class="ptools">
+      <button class="dot on" data-pc="auto" data-act="padcol" data-v="auto" style="background:var(--tx)" aria-label="Default ink"></button>
+      <button class="dot" data-pc="#ef4444" data-act="padcol" data-v="#ef4444" style="background:#ef4444" aria-label="Red ink"></button>
+      <button class="dot" data-pc="#0ea5e9" data-act="padcol" data-v="#0ea5e9" style="background:#0ea5e9" aria-label="Blue ink"></button>
+      <button class="dot" data-pc="#10b981" data-act="padcol" data-v="#10b981" style="background:#10b981" aria-label="Green ink"></button>
+      <button class="chip" id="bErase" data-act="paderase">🧽 Eraser</button>
+      <button class="chip" data-act="padundo">↩ Undo</button>
+      <button class="chip" data-act="padclear">Clear</button>
+    </div>
+    <canvas id="pad"></canvas>
+  </div>
+  <div id="calcWrap" style="display:none">
+    <div class="cdisp"><small id="cexp"></small><b id="cval">0</b></div>
+    <div class="ckeys" id="ckeys"></div>
+  </div>
+</div>
+
+<!-- Command palette / global search modal -->
+<div class="modal" id="cmdModal" aria-label="Global search and command palette">
+  <div class="modal-card cmd-card">
+    <div class="cmd-head">
+      <input type="search" id="cmdInput" placeholder="Search questions, notes, topics, commands…" autocomplete="off">
+      <button class="btn g s" data-act="cmdclose">✕</button>
+    </div>
+    <div class="cmd-results" id="cmdResults"></div>
+  </div>
+</div>
+
+<!-- Generic modal (theme quick modal, confirm, note popup, micro-capsule, etc.) -->
+<div class="modal" id="genModal" aria-modal="true">
+  <div class="modal-card" id="genModalBody"></div>
+</div>
+
+<!-- Pause & focus warning overlays -->
+<div class="ov" id="pauseOv">
+  <div class="ovc">
+    <div class="ov-big">⏸</div>
+    <h2>Test Paused</h2>
+    <p class="mu">Timer stopped · <b id="pLeft">00:00</b> remaining.<br>Questions are hidden while paused.</p>
+    <div class="row center" style="margin-top:16px">
+      <button class="btn" data-act="unpause">▶ Resume</button>
+      <button class="btn g" data-act="pauseexit">Save &amp; Exit</button>
+    </div>
+  </div>
+</div>
+
+<div class="ov dim" id="fsWarnOv">
+  <div class="ovc">
+    <div class="ov-big">⚠️</div>
+    <h2>You Left Full-Screen</h2>
+    <p class="mu">In an exam hall this would be flagged. Your timer is still running.</p>
+    <div class="row center" style="margin-top:16px">
+      <button class="btn" data-act="fsback">Return to Full-Screen</button>
+      <button class="btn g" data-act="fsskip">Continue</button>
+    </div>
+  </div>
+</div>
+
+<div class="ov dim" id="tourOv"></div>
+<canvas id="confettiCanvas" aria-hidden="true"></canvas>
+<div id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="impBackup" accept=".json,application/json" hidden>
+<input type="file" id="impSource" accept=".json,application/json,.csv,text/csv" hidden>
+
+<!-- Data layer (order matters) -->
+<script src="data/config.js"></script>
+<script src="data/manifest.js"></script>
+<script src="data/sample-questions.js"></script>
+<script src="data/2000.js"></script>
+<script src="data/2001.js"></script>
+<script src="data/2002.js"></script>
+<script src="data/2003.js"></script>
+<script src="data/2004.js"></script>
+<script src="data/2005.js"></script>
+<script src="data/2006.js"></script>
+<script src="data/2007.js"></script>
+<script src="data/2008.js"></script>
+<script src="data/2009.js"></script>
+<script src="data/2010.js"></script>
+<script src="data/2011.js"></script>
+<script src="data/2012.js"></script>
+<script src="data/2013.js"></script>
+<script src="data/2014.js"></script>
+<script src="data/2015.js"></script>
+<script src="data/2016.js"></script>
+<script src="data/2017.js"></script>
+<script src="data/2018.js"></script>
+<script src="data/2019.js"></script>
+<script src="data/2020.js"></script>
+<script src="data/2021.js"></script>
+<script src="data/2022.js"></script>
+<script src="data/2023.js"></script>
+<script src="data/2024.js"></script>
+<script src="data/notes.js"></script>
+
+<!-- App modules -->
+<script src="js/core.js"></script>
+<script src="js/analytics.js"></script>
+<script src="js/quiz.js"></script>
+<script src="js/mentor.js"></script>
+</body>
+</html>
